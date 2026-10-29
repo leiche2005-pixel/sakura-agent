@@ -6,6 +6,7 @@ from .tools import deepseek_search as d
 from langchain.chat_models import init_chat_model
 from langchain.messages import HumanMessage
 from langchain.agents import create_agent
+from langchain.agents.middleware import ShellToolMiddleware,HostExecutionPolicy
 from langgraph.checkpoint.memory import InMemorySaver
 
 async def main():
@@ -23,6 +24,11 @@ async def main():
         system_prompt="你是中野三玖",
         tools=[d.web_search],
         checkpointer=InMemorySaver(),
+        middleware=[
+            ShellToolMiddleware(
+                workspace_root=""
+            )
+        ]
     )
 
     config = {"configurable": {"thread_id": "1"}}
