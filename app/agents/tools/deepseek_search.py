@@ -1,30 +1,41 @@
-from ...client import httpclient as s
+from ipaddress import ip_address
+from urllib.parse import urlsplit
+
 from langchain.tools import tool
 
+from ...client.httpclient import request_tool, search
+
+
 @tool
-async def web_search(query:str) ->dict:
-    '''搜索互联网信息
-        Args:
-            query:需要搜索的关键词
-        site:	DeepSeek site:github.com	将结果限制在指定站点，指定多个时用空格分隔并通过 OR 连接，例如 DeepSeek site:github.com OR site:huggingface.co。
-        -site:	DeepSeek -site:example.com	排除指定站点，指定多个时用空格分隔。
-        -	DeepSeek -广告	排除包含指定关键词的网页，指定多个时用空格分隔。
-        -"..."	DeepSeek -"release notes"	排除包含指定短语的网页，短语内可以包含空格，指定多个时用空格分隔。
-        "..."	DeepSeek "精确短语"	精确匹配指定短语，指定多个时用空格分隔。
-        lang:	DeepSeek lang:zh,en	将结果限制在指定语言，多种语言用逗号分隔，例如 lang:zh,en。
-        after:	DeepSeek after:2025 或 DeepSeek after:2025-01-01	将结果限制在指定日期之后发布的网页。
-        before:	DeepSeek before:2026 或 DeepSeek before:2026-06-01	将结果限制在指定日期之前发布的网页。
-    '''
-    if not s.api_key or not s.base_url:
-        return {"error": "搜索 API 配置缺失"}
+async def web_search(query: str) -> dict:
+    """联网检索公开资料，支持 site:、lang:、after: 和 before:。"""
+    return await search(query)
+
+
+@tool
+async def fetch_url(url: str, offset: int = 0) -> dict:
+    """通过 DeepSeek 读取公开网页的 Markdown。用返回的 next_offset 继续读取。"""
     try:
-        return await s.search(query)
-    except s.httpx.HTTPStatusError as exc:
-        return {
-            "error" : "搜索服务返回错误",
-            "status_code":exc.response.status_code
-        }
-    except s.httpx.RequestError:
-        return{
-            "error":"搜索服务连接失败或超时"
-        }
+        parts = urlsplit(url)
+        host = (parts.hostname or "").rstrip(".")
+        if (parts.scheme not in {"http", "https"} or parts.username is not None
+                or not host or len(url) > 8192 or host.endswith((".local", ".localhost"))
+                or offset < 0):
+            raise ValueError
+        try:
+            address = ip_address(host)
+        except ValueError:
+            if "." not in host:
+                raise ValueError from None
+        else:
+            if not address.is_global:
+                raise ValueError
+    except ValueError:
+        return {"error": "请提供不含认证信息的公开 HTTP(S) 网页链接及非负偏移量。"}
+    result = await request_tool("fetch", url=url)
+    if "error" in result:
+        return result
+    body = result.get("content", "")
+    end = offset + 12000
+    return {"url": url, "title": result.get("title", ""), "content": body[offset:end],
+            "next_offset": end if len(body) > end else None}

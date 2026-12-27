@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sakura · 个人智能助手</title>
+  <link rel="icon" href="/static/flower.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/editor.css">
+  <script defer src="/static/chat.js"></script>
+  <script defer src="/static/editor.js"></script>
+</head>
+<body>
+<div id="veil"></div>
+<aside>
+  <div class="brand"><img src="/static/flower.svg" alt="">Sakura<button class="icon" id="collapse" data-i="panel" aria-label="收起侧栏"></button></div>
+  <button id="new" data-i="plus">新建对话</button>
+  <nav>
+    <button data-i="search" id="search">搜索对话<kbd>⌘ K</kbd></button>
+    <button data-i="book" id="notes">我的笔记</button>
+    <button data-i="brain" id="memory">长期记忆</button>
+    <button data-i="skills" id="skills">技能管理</button>
+    <button data-i="rules" id="rules">全局指令</button>
+  </nav>
+  <div class="legend">最近对话</div>
+  <section id="chats"></section>
+  <footer>
+    <button data-i="archive" id="archive">已归档</button>
+    <div class="user"><span>我</span><div>个人空间<small>本地工作区</small></div><button id="settings" data-i="settings" class="icon" aria-label="设置"></button></div>
+  </footer>
+</aside>
+<main>
+  <header>
+    <button class="icon" id="expand" data-i="panel" aria-label="展开侧栏"></button>
+    <span id="title">新对话</span>
+    <div class="tools">
+      <span id="status"><b></b><span>连接中</span></span>
+      <button class="icon" id="theme" data-i="moon" aria-label="切换深浅色"></button>
+      <button class="icon" id="quickNew" data-i="compose" aria-label="新建对话"></button>
+    </div>
+  </header>
+  <section id="scroll">
+    <div id="messages" role="log" aria-live="polite"></div>
+  </section>
+  <section id="compose">
+    <div id="welcome">
+      <img src="/static/sakura.png" alt="">
+      <h1>你好，我是 <em>Sakura</em></h1>
+      <p>今天想一起做点什么？</p>
+    </div>
+    <div id="approval"></div>
+    <form id="form">
+      <textarea id="input" aria-label="消息" placeholder="给 Sakura 发消息…" maxlength="32000" rows="2"></textarea>
+      <div class="bar">
+        <button type="button" id="options" class="icon" data-i="plus" aria-label="选择工具"></button>
+        <button type="button" id="model" data-i="layers" title="查看模型和工具"><span>DeepSeek</span></button>
+        <button id="send" aria-label="发送消息" data-i="arrow" disabled></button>
+      </div>
+    </form>
+    <div id="suggestions">
+      <button data-i="globe" data-prompt="帮我联网调研以下主题，核对原始资料并附上来源：">联网调研</button>
+      <button data-i="pen" data-prompt="请帮我起草一篇文章，主题是：">写作助手</button>
+      <button data-i="book" data-prompt="请把以下内容整理成一篇 Markdown 笔记并保存：">整理笔记</button>
+      <button data-i="code" data-prompt="请帮我分析以下代码，解释它的逻辑并给出改进建议：">分析代码</button>
+    </div>
+  </section>
+  <div class="hint">Sakura 可能会出错，请核实重要信息。</div>
+</main>
+<dialog id="modal">
+  <div class="modal-title"><h2></h2><button class="icon" data-i="close" aria-label="关闭"></button></div>
+  <section id="content"></section>
+</dialog>
+<dialog id="studio" aria-label="助手配置">
+  <div class="studio-head">
+    <div class="switches">
+      <button id="tabSkills" data-i="skills">技能管理</button>
+      <button id="tabRules" data-i="rules">AGENTS.md</button>
+    </div>
+    <button id="closeStudio" class="icon" data-i="close" aria-label="关闭配置"></button>
+  </div>
+  <div class="studio-grid">
+    <section id="catalog">
+      <button id="addSkill" data-i="plus">新建技能</button>
+      <div id="skillList"></div>
+      <button id="audit">检查全部技能</button>
+    </section>
+    <section id="document">
+      <div class="doc-name"><h2 id="filename"></h2><small id="dirty"></small></div>
+      <p id="explain"></p>
+      <label id="slugRow">目录名<input id="slug" placeholder="例如 meeting-notes" maxlength="64" autocomplete="off"></label>
+      <div class="editbar">
+        <button id="source">编辑</button><button id="preview">预览</button>
+        <button id="undo">载入上一版</button>
+      </div>
+      <textarea id="draft" aria-label="Markdown 源文件" spellcheck="false" maxlength="131072"></textarea>
+      <article id="rendered" class="body" hidden></article>
+      <div id="feedback" role="status"></div>
+      <div class="savebar">
+        <small id="counter"></small>
+        <button id="validate">检查技能</button>
+        <button id="saveConfig" class="primary">保存</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+services:
+  sakura:
+    build: .
+    env_file: app/.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - sakura-data:/srv/sakura/data
+      - sakura-resources:/srv/sakura/app/resources
+volumes:
+  sakura-data:
+  sakura-resources:
